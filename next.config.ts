@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    agentUpgrade: "security",
     serverActions: {
       // KYB uploads three files of up to 5 MB each in one request, plus
       // multipart metadata.
