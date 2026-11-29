@@ -3,7 +3,7 @@ import Header from "@/components/admin/Header";
 import { AuthProvider } from "@/context/AuthProvider";
 import { requireAccess } from "@/lib/server/access";
 import SoftGlow from "@/components/admin/ui/SoftGlow";
-import { SupplierLayoutSkeleton } from "@/components/admin/ui/SupplierSkeletons";
+import { WorkspaceLayoutSkeleton } from "@/components/admin/ui/SupplierSkeletons";
 
 export default function AdminDashboardLayout({
   children,
@@ -13,7 +13,7 @@ export default function AdminDashboardLayout({
   return (
     <div className="relative isolate min-h-dvh bg-[#F8F9FB]">
       <SoftGlow className="opacity-40" />
-      <Suspense fallback={<SupplierLayoutSkeleton />}>
+      <Suspense fallback={<WorkspaceLayoutSkeleton />}>
         <DashboardContent>{children}</DashboardContent>
       </Suspense>
     </div>

@@ -122,15 +122,22 @@ export function StationDetailSkeleton() {
   );
 }
 
-export function SupplierLayoutSkeleton() {
+export function WorkspaceLayoutSkeleton({
+  variant = "supplier",
+}: {
+  variant?: "supplier" | "manager";
+}) {
+  const linkCount = variant === "manager" ? 3 : 4;
   return (
-    <div role="status" aria-label="Loading supplier workspace">
+    <div role="status" aria-label={`Loading ${variant} workspace`}>
       <div className="border-b border-gray-100 bg-white md:fixed md:inset-x-0 md:top-0 md:z-10">
         <div className="container flex items-center justify-between gap-4 py-3 xl:py-4">
           <Skeleton className="size-6 xl:hidden" />
           <Skeleton className="h-12 w-28" />
           <div className="hidden items-center gap-6 xl:flex">
-            {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-4 w-17" />)}
+            {Array.from({ length: linkCount }, (_, index) => (
+              <Skeleton key={index} className="h-4 w-17" />
+            ))}
           </div>
           <div className="flex items-center gap-2">
             <Skeleton className="hidden h-8 w-32 md:block" />
