@@ -11,12 +11,14 @@ export default function LoadError({
   title = "We couldn't load this page",
   message,
   onRetry,
+  showRetry = true,
   backHref,
 }: {
   title?: string;
   message: string;
   // Defaults to re-fetching the page's server data.
   onRetry?: () => void;
+  showRetry?: boolean;
   backHref?: string;
 }) {
   const router = useRouter();
@@ -31,16 +33,18 @@ export default function LoadError({
       <h1 className="font-pjs mt-6 text-2xl font-semibold text-black">{title}</h1>
       <p className="text-grey-800 mt-2 text-base leading-snug">{message}</p>
       <div className="mt-8 flex w-full max-w-80 flex-col gap-3">
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={() =>
-            onRetry ? onRetry() : startTransition(() => router.refresh())
-          }
-          className={primaryPillClass}
-        >
-          {isPending ? "Retrying…" : "Try Again"}
-        </button>
+        {showRetry && (
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() =>
+              onRetry ? onRetry() : startTransition(() => router.refresh())
+            }
+            className={primaryPillClass}
+          >
+            {isPending ? "Retrying…" : "Try Again"}
+          </button>
+        )}
         {backHref && (
           <button
             type="button"

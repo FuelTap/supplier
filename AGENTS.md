@@ -24,13 +24,13 @@ Also fix contradictory commit examples in CONTRIBUTING.MD: several “bad” exa
 ## Project guide
 
 - `app/` contains App Router routes. `(auth)` covers sign-in and recovery; `(dashboard)` contains supplier pages; `(manager)/sub` contains manager dashboard, orders, and inventory; `(focused)` contains focused setup flows.
-- `components/` contains shared UI, supplier components in `admin/`, and manager components in `substation/`. Use PascalCase component names, surrounding TypeScript style, and existing `@/` imports.
+- `components/` contains shared UI, supplier components in `admin/`, and manager components in `substation/`. Manager inventory components live in `substation/inventory/`, with one component per file. Use PascalCase component names, surrounding TypeScript style, and existing `@/` imports.
 - `lib/server/` contains authenticated backend requests and access guards. Reuse these request helpers for real API operations.
 - `lib/validators/` contains input schemas. `public/` contains static assets served from the site root.
 - Run `pnpm install` to install dependencies, `pnpm dev` for development, `pnpm build` for production validation, and `pnpm lint` for lint checks. No test script currently exists; record manual checks for affected flows.
 - Supplier route layouts use server-side `requireAccess("supplier")`; manager routes use `requireAccess("manager")`. Verified profile roles determine access. Any manager data API must also verify the assigned station on the server; never trust a client station ID.
-- `/sub/inventory` currently uses in-memory preview state, starting empty. Add, edit, remove, and availability changes do not call the backend and reset on refresh or unmount. `/sub/inventory?add=true` opens the reusable Add Product dialog from any link. Supplier inventory continues using its existing API reads.
-- Supplier dashboard filters use `month`, `year`, and `stationId` URL parameters and refetch server metrics. The API period initializes the month/year picker; absent filters use the backend default. Null trend entries render `/empty.png` in the fixed-height chart area.
+- `/sub/inventory` requests `/api/v1/products` with the manager's session and displays an access message on `403`. Creation uses the verified manager profile's `id` as the station ID. The product PUT sends `name`, `unit`, and `base_price`. The availability switch also sends `isAvailable` and checks the value returned by the backend. FuelTap authorizes each update for the manager's station. Mutations revalidate inventory after success. The More menu includes Update Price and a disabled Remove Product action. `/sub/inventory?add=true` opens the Add Product dialog when inventory is accessible. Supplier inventory uses its existing API reads.
+- The supplier dashboard uses `month` and `year` URL filters. Choosing a station opens `/stations/[id]` with those filters. Station detail uses the same dashboard API with the supplier-owned station ID. The API period initializes the month/year picker, with absent filters using the backend default. Both pages show `/empty.png` in the fixed-height chart area when all trend entries are null.
 - Never commit secrets or expose session tokens. Keep `ADMIN_MOCK_AUTH` restricted to local development.
 
 ## Context7 documentation
