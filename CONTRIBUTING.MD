@@ -85,16 +85,16 @@ fix: remove searchbar on mobile
 style: fix typos
 ```
 
-### Bad examples — do NOT do these
+### Invalid examples
 
-```bash
-Add database connection                   # missing type and colon
-fix resolve build failure                 # missing colon
-fix:resolve build failure                 # missing space after colon
-feature: add file uploads                 # unsupported type
-docs:                                     # missing description
-chore: update dependencies and configuration across all workspaces # description exceeds 50 characters
-```
+| Example | Rule it breaks |
+| --- | --- |
+| `Add database connection` | Missing type and colon |
+| `fix resolve build failure` | Missing colon |
+| `fix:resolve build failure` | Missing space after the colon |
+| `feature: add file uploads` | Unsupported type. Use `feat`. |
+| `docs:` | Missing description |
+| `chore: update dependencies and configuration across all workspaces` | Description exceeds 50 characters |
 
 ### PR size
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authenticatedApiRequest } from "@/lib/helpers/fetch/authenticatedApiRequest";
 import type { ApiResponse } from "@/lib/helpers/fetch/typedFetchWrapper";
 import { requireAccess } from "@/lib/server/access";
+import { getAssignedStationId, missingStation } from "@/lib/server/manager/station";
 import {
   productNameSchema,
   productPriceSchema,
@@ -12,10 +13,6 @@ import {
 
 const endpoint = "/api/v1/products";
 const inventoryPath = "/sub/inventory";
-const missingStation = {
-  success: false,
-  message: "Your account has no assigned station.",
-} as const;
 const units = { pms: "litre", diesel: "litre", "cooking gas": "kg" } as const;
 const availabilitySchema = z.object({ isAvailable: z.boolean() });
 
@@ -69,11 +66,6 @@ function productError(result: ApiResponse): ProductError {
     };
   }
   return { success: false, message: result.message };
-}
-
-async function getAssignedStationId() {
-  const { id } = await requireAccess("manager");
-  return id.trim();
 }
 
 export async function getStationProducts(): Promise<

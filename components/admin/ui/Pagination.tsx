@@ -10,20 +10,16 @@ import {
 } from "@/components/ui/select";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-const perPageOptions = [
-  { label: "6", value: "6" },
-  { label: "12", value: "12" },
-  { label: "24", value: "24" },
-] as const;
+const defaultPageSizes = [6, 12, 24];
 
-interface Props {
+type Props = {
   page: number;
   perPage: number;
-  total: number;
   noun: string; // e.g. "Stations"
+  pageSizes?: readonly number[];
   onPageChange: (page: number) => void;
   onPerPageChange: (perPage: number) => void;
-}
+} & ({ total: number; rowCount?: never } | { total?: never; rowCount: number });
 
 const navClass =
   "border-primary-400/60 text-primary-400 flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs disabled:cursor-not-allowed disabled:opacity-40";
@@ -32,18 +28,27 @@ export default function Pagination({
   page,
   perPage,
   total,
+  rowCount,
   noun,
+  pageSizes = defaultPageSizes,
   onPageChange,
   onPerPageChange,
 }: Props) {
-  const pageCount = Math.max(1, Math.ceil(total / perPage));
-  const from = total === 0 ? 0 : (page - 1) * perPage + 1;
-  const to = Math.min(page * perPage, total);
+  const pageCount = total === undefined ? null : Math.max(1, Math.ceil(total / perPage));
+  const from = (page - 1) * perPage + 1;
+  const to = total === undefined ? from + rowCount - 1 : Math.min(page * perPage, total);
+  const range = total === 0 ? "0–0" : to < from ? "0" : `${from}–${to}`;
+  const hasNext = pageCount === null ? rowCount === perPage : page < pageCount;
+  const pageNumbers = pageCount === null ? [page] : pageWindow(page, pageCount);
+  const perPageOptions = pageSizes.map((size) => ({
+    label: String(size),
+    value: String(size),
+  }));
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 px-6 py-3">
       <p className="text-sm text-black">
-        Showing {from}–{to} of {total.toLocaleString()} {noun}
+        Showing {range}{total === undefined ? "" : ` of ${total.toLocaleString()}`} {noun}
       </p>
 
       <nav aria-label="Pagination" className="flex items-center gap-2 md:gap-3">
@@ -57,7 +62,7 @@ export default function Pagination({
           <ArrowLeft size={14} aria-hidden="true" />
           <span className="hidden sm:inline">Previous</span>
         </button>
-        {pageWindow(page, pageCount).map((n, i) =>
+        {pageNumbers.map((n, i) =>
           n === null ? (
             <span key={`gap-${i}`} aria-hidden="true" className="text-grey-800 px-1">
               …
@@ -83,7 +88,7 @@ export default function Pagination({
         <button
           type="button"
           className={navClass}
-          disabled={page >= pageCount}
+          disabled={!hasNext}
           aria-label="Next page"
           onClick={() => onPageChange(page + 1)}
         >
