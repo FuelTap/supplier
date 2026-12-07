@@ -46,7 +46,7 @@ export default function Header({
   const [accountOpen, setAccountOpen] = useState(false);
 
   const isActive = (path: string) =>
-    pathname === path || pathname.startsWith(`${path}/`);
+    pathname === path || (path !== "/sub" && pathname.startsWith(`${path}/`));
 
   async function handleLogout() {
     try {
