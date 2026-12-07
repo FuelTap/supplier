@@ -2,14 +2,14 @@ import { Suspense } from "react";
 import Header from "@/components/admin/Header";
 import { AuthProvider } from "@/context/AuthProvider";
 import { requireAccess } from "@/lib/server/access";
-import PageLoading from "@/components/admin/ui/PageLoading";
 import SoftGlow from "@/components/admin/ui/SoftGlow";
+import { WorkspaceLayoutSkeleton } from "@/components/admin/ui/SupplierSkeletons";
 
 export default function ManagerLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative isolate min-h-dvh bg-[#F8F9FB]">
       <SoftGlow className="opacity-40" />
-      <Suspense fallback={<PageLoading />}>
+      <Suspense fallback={<WorkspaceLayoutSkeleton variant="manager" />}>
         <ManagerContent>{children}</ManagerContent>
       </Suspense>
     </div>

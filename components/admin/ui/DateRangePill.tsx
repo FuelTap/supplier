@@ -9,7 +9,11 @@ import { CalendarDays } from "lucide-react";
 
 export type DateRange = { from: string; to: string }; // yyyy-mm-dd, or ""
 
-const short = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const short = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
 
 function label(range: DateRange) {
   if (!range.from && !range.to) return "--";

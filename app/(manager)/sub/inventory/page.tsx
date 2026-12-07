@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import StationInventory from "@/components/substation/StationInventory";
+import InventoryContent from "@/components/substation/inventory/InventoryContent";
+import InventorySkeleton from "@/components/substation/inventory/InventorySkeleton";
 
 export const metadata: Metadata = { title: "Inventory | FuelTap" };
 
 export default function InventoryPage() {
   return (
-    <Suspense>
-      <StationInventory />
+    <Suspense fallback={<InventorySkeleton />}>
+      <InventoryContent />
     </Suspense>
   );
 }

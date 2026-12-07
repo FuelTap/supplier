@@ -1,36 +1,34 @@
-"use client";
-import Link from "next/link";
-import DateRangePill, { DateRange } from "../admin/ui/DateRangePill";
-import PageHeading from "../admin/ui/PageHeading";
-import { primaryPillClass } from "../admin/ui/PillInput";
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import StatSection from "./StatSection";
+import LoadError from "@/components/admin/ui/LoadError";
+import PageHeading from "@/components/admin/ui/PageHeading";
+import type { QueryResult } from "@/lib/server/admin/types";
+import type { StationPerformance } from "@/lib/server/manager/performance";
+import AddProductLink from "./inventory/AddProductLink";
 import RecentSection from "./RecentSection";
+import StatSection from "./StatSection";
 
-const ManagerDashboard = ({ empty = false }: { empty?: boolean }) => {
-  const [range, setRange] = useState<DateRange>({ from: "", to: "" });
+export default function ManagerDashboard({ result }: { result: QueryResult<StationPerformance> }) {
   return (
     <>
       <PageHeading
         title="Dashboard"
-        subtitle={`Total Energies - Lekki Phase 1`}
+        subtitle={result.success ? result.data.station.name : null}
         subtitleTone="yellow"
       >
-        <DateRangePill value={range} onChange={setRange} />
-        <Link
-          href="/sub/inventory?add=true"
-          className={`${primaryPillClass} w-auto! gap-2 px-6`}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Add Product
-        </Link>
+        <AddProductLink />
       </PageHeading>
-
-      <StatSection empty={empty} />
-      <RecentSection empty={empty} />
+      {result.success ? (
+        <>
+          {result.data.station.address && (
+            <p className="text-grey-800 mt-1 text-sm">{result.data.station.address}</p>
+          )}
+          <div className="mt-5 space-y-5">
+            <StatSection summary={result.data.summary} />
+            <RecentSection orders={result.data.recentOrders} />
+          </div>
+        </>
+      ) : (
+        <LoadError title="We couldn’t load the station dashboard" message={result.message} />
+      )}
     </>
   );
-};
-
-export default ManagerDashboard;
+}
