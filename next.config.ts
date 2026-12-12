@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
+    // Leave room for KYB files and multipart headers before the action runs.
+    proxyClientMaxBodySize: "16mb",
     serverActions: {
       // KYB uploads three files of up to 5 MB each in one request, plus
       // multipart metadata.

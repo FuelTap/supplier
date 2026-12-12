@@ -6,7 +6,8 @@ import { Bell, ChevronDown, Menu, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { getSetupPreviewProgress, setupPreviewHref } from "@/components/substation/dashboard/setupPreview";
 import { useAuth } from "@/context/AuthProvider";
 import { cn } from "@/lib/utils";
 import { useScrollLock } from "@/hooks/useScrollLock";
@@ -41,7 +42,11 @@ export default function Header({
   const initials = splitName(fullName || "Admin");
 
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
+  const setupProgress = variant === "manager" && pathname === "/sub"
+    ? getSetupPreviewProgress(searchParams.get("setupPreview") ?? undefined)
+    : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -84,7 +89,7 @@ export default function Header({
     (variant === "manager" ? managerLinks : adminLinks).map((link) => (
       <Link
         key={link.path}
-        href={link.path}
+        href={setupProgress && link.path === "/sub" ? setupPreviewHref(setupProgress) : link.path}
         onClick={onNavigate}
         aria-current={isActive(link.path) ? "page" : undefined}
         className={cn(
@@ -126,6 +131,7 @@ export default function Header({
 
         <nav aria-label="Admin" className="hidden items-center gap-6 xl:flex">
           {navLinks()}
+          {setupProgress && <span aria-disabled="true" className="text-grey-800 text-base">Wallet</span>}
         </nav>
 
         {/* ===== Notifications + account ===== */}
@@ -220,6 +226,7 @@ export default function Header({
               onClick={(e) => e.stopPropagation()}
             >
               {navLinks(() => setMenuOpen(false))}
+                {setupProgress && <span aria-disabled="true" className="text-grey-800 text-sm">Wallet</span>}
             </nav>
           </div>
         </div>

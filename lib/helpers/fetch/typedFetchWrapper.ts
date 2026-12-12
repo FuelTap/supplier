@@ -42,7 +42,9 @@ const TIMEOUT_MESSAGE =
 
 export function fallbackMessage(statusCode: number) {
   if (statusCode >= 500) return SERVER_ERROR_MESSAGE;
-  return fallbackMessages[statusCode] ?? "Something went wrong. Please try again.";
+  return (
+    fallbackMessages[statusCode] ?? "Something went wrong. Please try again."
+  );
 }
 
 // The backend reports errors as { message }, { error }, or, for validation
