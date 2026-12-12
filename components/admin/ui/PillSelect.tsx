@@ -16,6 +16,7 @@ export default function PillSelect({
   onChange,
   placeholder,
   disabled,
+  positionerClassName,
 }: {
   id?: string;
   options: string[];
@@ -23,6 +24,7 @@ export default function PillSelect({
   onChange: (value: string) => void;
   placeholder: string;
   disabled?: boolean;
+  positionerClassName?: string;
 }) {
   return (
     <Select
@@ -37,7 +39,7 @@ export default function PillSelect({
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent className="max-h-72">
+      <SelectContent className="max-h-72" positionerClassName={positionerClassName}>
         {options.map((option) => (
           <SelectItem key={option} value={option} className="cursor-pointer py-2.5 text-base">
             {option}

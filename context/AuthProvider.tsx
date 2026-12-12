@@ -30,6 +30,8 @@ export type User = {
   };
   wallet: { walletExists: boolean };
   bank: { bankExists: boolean };
+  kyb?: { status?: string | null } | null;
+  product?: { productAdded?: boolean | null } | null;
 };
 
 const AuthContext = createContext<{ user: User | null } | undefined>(undefined);

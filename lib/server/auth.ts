@@ -35,7 +35,7 @@ export async function loginAction(
   }
   const { response, result } = await apiRequest(
     parsedType.data === "manager"
-      ? "/api/v1/supplier/station-auth/login"
+      ? "/api/v1/manager/station-auth/login"
       : "/api/v1/supplier/auth/login",
     "POST",
     credentials,
