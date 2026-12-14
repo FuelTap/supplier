@@ -127,46 +127,29 @@ const emailSchema = z
   .trim()
   .email("Please enter a valid email address.");
 
-// Emails a password reset link that opens /reset-password.
-export async function requestPasswordReset(
-  email: string,
-): Promise<ActionResult> {
+// Sends a one-time password reset code to the account email.
+export async function requestPasswordReset(email: string): Promise<ActionResult> {
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) {
     return { success: false, message: parsed.error.issues[0].message };
   }
 
-  if (isAdminMockAuth()) {
-    await wait();
-    return {
-      success: true,
-      message: `We've sent a reset link to ${parsed.data}.`,
-    };
+  const { result } = await apiRequest(
+    "/api/v1/auth/forgot-password",
+    "POST",
+    { email: parsed.data },
+    { skipRefresh: true },
+  );
+  if (!result.success || result.status !== "success") {
+    return { success: false, message: result.message };
   }
 
-  const { result } = await apiRequest("/api/v1/auth/forgot-password", "POST", {
-    email: parsed.data,
-    // The same email can belong to a customer account too.
-    accountType: "supplier",
-  });
-  if (!result.success) {
-    return {
-      success: false,
-      message:
-        result.statusCode === 404
-          ? "We couldn't find a supplier account with that email address."
-          : result.message,
-    };
-  }
-  return {
-    success: true,
-    message: `We've sent a reset link to ${parsed.data}.`,
-  };
+  return { success: true, message: "Password reset code sent." };
 }
 
 export async function resetPassword(input: {
   email: string;
-  token: string;
+  otp: string;
   password: string;
   confirmPassword: string;
 }): Promise<ActionResult> {
@@ -174,27 +157,21 @@ export async function resetPassword(input: {
   if (!parsed.success) {
     return { success: false, message: parsed.error.issues[0].message };
   }
-  if (!input.email || !input.token) {
+  if (!emailSchema.safeParse(input.email).success || typeof input.otp !== "string" || !/^\d{6}$/.test(input.otp)) {
     return {
       success: false,
-      message: "This reset link is incomplete. Please request a new one.",
-    };
-  }
-
-  if (isAdminMockAuth()) {
-    await wait();
-    return {
-      success: true,
-      message: "Your password has been set successfully.",
+      message: "Enter a valid email address and six-digit reset code.",
     };
   }
 
   const { result } = await apiRequest("/api/v1/auth/reset-password", "POST", {
     email: input.email,
-    token: input.token,
+    otp: input.otp,
     new_password: parsed.data.password,
     confirm_password: parsed.data.confirmPassword,
   });
-  if (!result.success) return { success: false, message: result.message };
+  if (!result.success || result.status !== "success") {
+    return { success: false, message: result.message };
+  }
   return { success: true, message: "Your password has been set successfully." };
 }

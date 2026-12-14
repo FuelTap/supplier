@@ -43,3 +43,18 @@ export const passwordSchema = z
   });
 
 export type PasswordInput = z.infer<typeof passwordSchema>;
+
+export const supplierRegistrationSchema = z.object({
+  fullName: z.string().trim().min(1, "Enter your full name."),
+  email: z.string().trim().email("Enter a valid email address."),
+  phoneNumber: z.string().trim().regex(/^\+?\d{7,15}$/, "Enter a valid phone number."),
+  ...passwordSchema.shape,
+}).refine((value) => value.password === value.confirmPassword, {
+  path: ["confirmPassword"],
+  message: "Passwords do not match.",
+});
+
+export const supplierOtpSchema = z.object({
+  email: z.string().trim().email("Enter a valid email address."),
+  otp: z.string().regex(/^\d{6}$/, "Enter the six-digit code."),
+});

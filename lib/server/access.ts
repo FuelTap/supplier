@@ -3,12 +3,15 @@ import "server-only";
 import type { User } from "@/context/AuthProvider";
 import { isAdminMockAuth, requireSession } from "@/lib/server/admin/session";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 type Access =
   | { role: "supplier"; redirectTo: "/dashboard" }
   | { role: "manager"; redirectTo: "/sub" };
 
 export type AccessRole = Access["role"];
+
+const loadAccessUser = cache(requireSession);
 
 function configuredRoles(value: string | undefined) {
   return (value ?? "")
@@ -38,7 +41,7 @@ export function checkAccess(user: User): Access | null {
 
 // Enforce the area's role separately from loading the authenticated session.
 export async function requireAccess(requiredRole: AccessRole): Promise<User> {
-  const user = await requireSession();
+  const user = await loadAccessUser();
   const access: Access | null = isAdminMockAuth()
     ? { role: "supplier", redirectTo: "/dashboard" }
     : checkAccess(user);
