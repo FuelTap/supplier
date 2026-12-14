@@ -14,6 +14,7 @@ export type ApiRequestOptions = RequestInit & {
    * Useful to prevent infinite loops on endpoints like /auth/refresh-token itself.
    */
   skipRefresh?: boolean;
+  redactBackendErrors?: boolean;
   // Milliseconds before the request is abandoned. Defaults to 20 seconds.
   timeoutMs?: number;
 };
@@ -81,6 +82,7 @@ export async function apiRequest<TRequest = unknown, TResponse = unknown>(
     // Read by authenticatedApiRequest; pulled out so it isn't passed to fetch.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     skipRefresh,
+    redactBackendErrors = false,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     headers: customHeaders,
     signal,
@@ -165,7 +167,7 @@ export async function apiRequest<TRequest = unknown, TResponse = unknown>(
   if (response.status >= 500 || !backendMessage) {
     console.error(
       `API ${method} ${endpoint} returned ${response.status}:`,
-      backendMessage ?? "(no message)",
+      redactBackendErrors ? "(details redacted)" : backendMessage ?? "(no message)",
     );
   }
   return {
@@ -175,7 +177,7 @@ export async function apiRequest<TRequest = unknown, TResponse = unknown>(
       status: "error",
       statusCode: response.status,
       message:
-        response.status < 500 && backendMessage
+        !redactBackendErrors && response.status < 500 && backendMessage
           ? backendMessage
           : fallbackMessage(response.status),
     },

@@ -1,4 +1,4 @@
-import LoadError from "@/components/admin/ui/LoadError";
+import UnassignedManager from "@/components/admin/auth/UnassignedManager";
 import { requireAccess } from "@/lib/server/access";
 import { getStationCompliance } from "@/lib/server/manager/compliance";
 import { getStationPerformance } from "@/lib/server/manager/performance";
@@ -18,7 +18,7 @@ export default async function ManagerDashboardContent({
   const user = await requireAccess("manager");
 
   if (!user.id.trim()) {
-    return <LoadError title="Station unavailable" message={missingStation.message} />;
+    return <UnassignedManager />;
   }
 
   const setup = getManagerSetupStatus(user);
@@ -36,6 +36,11 @@ export default async function ManagerDashboardContent({
         stationName={stationName}
       />
     );
+  }
+
+  if (!result.success) {
+    const assignment = compliance ?? await getStationCompliance();
+    if (assignment === missingStation) return <UnassignedManager />;
   }
 
   if (setup) {

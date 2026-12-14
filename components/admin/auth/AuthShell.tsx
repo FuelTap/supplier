@@ -35,7 +35,7 @@ export function AuthFormHeader() {
 
 export function AuthPanel() {
   const pathname = usePathname();
-  const copy = panelCopy[pathname] ?? defaultCopy;
+  const copy = panelCopy[pathname === "/accept-invite" ? "/register" : pathname] ?? defaultCopy;
 
   return (
     <aside className="relative hidden w-1/2 overflow-hidden border-l border-gray-100 bg-[linear-gradient(140deg,#D6FDEF_0%,#C8D9F1_45%,#B4B6EF_100%)] md:flex md:items-center">

@@ -56,6 +56,7 @@ export async function getStationCompliance(): Promise<
 
   const result = await authenticatedApiRequest(compliancePath);
 
+  if (result.statusCode === 404) return missingStation;
   if (!result.success || result.status !== "success") {
     return { success: false, message: complianceError(result) };
   }
