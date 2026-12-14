@@ -11,6 +11,7 @@ import {
   LoginInput,
   loginSchema,
 } from "@/lib/validators/authSchema";
+import AccountTypeSelector from "./AccountTypeSelector";
 import { adminToast } from "@/components/admin/ui/AdminToaster";
 import {
   FormField,
@@ -19,10 +20,10 @@ import {
   primaryPillClass,
 } from "@/components/admin/ui/PillInput";
 
-export default function LoginForm() {
+export default function LoginForm({ initialType = "supplier" }: { initialType?: LoginAccountType }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [accountType, setAccountType] = useState<LoginAccountType>("supplier");
+  const [accountType, setAccountType] = useState<LoginAccountType>(initialType);
   const accountLabel =
     accountType === "supplier" ? "Supplier" : "Station manager";
   const {
@@ -70,37 +71,12 @@ export default function LoginForm() {
       </p>
 
       <form
+        method="post"
         onSubmit={handleSubmit(onSubmit)}
         className="mt-[clamp(1.25rem,6vh,3.5rem)] flex flex-col gap-4"
         noValidate
       >
-        <fieldset disabled={isSubmitting} className="mb-2 min-w-0">
-          <legend className="mb-3 text-base text-black">Sign in as</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
-            {(
-              [
-                ["supplier", "Supplier"],
-                ["manager", "Station manager"],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="relative min-w-0 cursor-pointer">
-                <input
-                  type="radio"
-                  name="accountType"
-                  value={value}
-                  checked={accountType === value}
-                  onChange={() => setAccountType(value)}
-                  className="peer sr-only"
-                />
-                <span
-                  className={`flex min-h-11 items-center justify-center rounded-full px-3 py-2 text-center text-sm font-medium text-gray-600 peer-checked:bg-primary-500 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-500 peer-disabled:cursor-not-allowed peer-disabled:opacity-60`}
-                >
-                  {label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <AccountTypeSelector value={accountType} onChange={setAccountType} disabled={isSubmitting} legend="Sign in as" />
         <FormField label="Email" htmlFor="email" error={errors.email?.message}>
           <PillInput
             id="email"
@@ -147,7 +123,7 @@ export default function LoginForm() {
       <p className="mt-6 text-center text-base text-black">
         Don&apos;t have an account?{" "}
         <Link
-          href="/register"
+          href={`/register?accountType=${accountType}`}
           className="text-primary-500 ml-2 text-lg font-medium hover:underline"
         >
           Create Account

@@ -1,38 +1,19 @@
-import { Metadata } from "next";
-import { connection } from "next/server";
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import AdminInviteForm, {
-  InvalidInvite,
-} from "@/components/admin/auth/AdminInviteForm";
+import ManagerInvitationEntry from "@/components/admin/auth/ManagerInvitationEntry";
+import RegistrationFlow from "@/components/admin/auth/RegistrationFlow";
 import PageLoading from "@/components/admin/ui/PageLoading";
-import { getInvite } from "@/lib/server/admin/auth";
 
-export const metadata: Metadata = {
-  title: "Create Account | FuelTap Supplier",
-};
+export const metadata: Metadata = { title: "Create Account | FuelTap" };
 
-type SearchParams = Promise<{ token?: string }>;
-
-// Super admins join through an invitation link: /register?token=…
-export default function AdminRegisterPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  // The token is request data, so the form streams in behind a boundary.
+export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (
     <Suspense fallback={<PageLoading />}>
-      <Invite searchParams={searchParams} />
+      {searchParams.then(({ token, accountType }) => (
+        token !== undefined
+          ? <ManagerInvitationEntry token={token} />
+          : <RegistrationFlow initialType={accountType === "manager" ? "manager" : "supplier"} />
+      ))}
     </Suspense>
   );
-}
-
-async function Invite({ searchParams }: { searchParams: SearchParams }) {
-  // The expiry check reads the current time, so this must run per request.
-  await connection();
-  const { token } = await searchParams;
-  const invite = await getInvite(token ?? null);
-
-  if (!invite.success) return <InvalidInvite message={invite.message} />;
-  return <AdminInviteForm invite={invite.data} />;
 }

@@ -13,6 +13,7 @@ interface Props {
   children: React.ReactNode;
   primary: Action;
   secondary?: Action;
+  icon?: React.ReactNode;
 }
 
 // Full-page confirmation shown after a flow finishes (account created,
@@ -22,6 +23,7 @@ export default function SuccessCard({
   children,
   primary,
   secondary,
+  icon,
 }: Props) {
   return (
     <div className="fixed inset-0 z-50 isolate overflow-y-auto bg-[#F8F9FB] px-4">
@@ -30,7 +32,7 @@ export default function SuccessCard({
         role="status"
         className="mx-auto mt-16 flex w-full max-w-128 flex-col items-center rounded-[2rem] bg-white px-6 py-12 text-center shadow-xs md:mt-28 md:px-8"
       >
-        <SuccessIcon />
+        {icon ?? <SuccessIcon />}
         <h1 className="font-pjs mt-6 text-2xl font-semibold text-black md:text-3xl">
           {title}
         </h1>

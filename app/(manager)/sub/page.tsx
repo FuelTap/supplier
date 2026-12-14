@@ -1,33 +1,20 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/admin/ui/SupplierSkeletons";
-import ManagerDashboard from "@/components/substation/ManagerDashboard";
-import { getStationPerformance } from "@/lib/server/manager/performance";
+import ManagerDashboardContent from "@/components/substation/dashboard/ManagerDashboardContent";
+import ManagerDashboardSkeleton from "@/components/substation/dashboard/ManagerDashboardSkeleton";
+import { getUserProfile } from "@/lib/server/auth";
 
 export const metadata: Metadata = { title: "Dashboard | FuelTap" };
 
-export default function ManagerDashboardPage() {
+export default async function ManagerDashboardPage({
+  searchParams,
+}: PageProps<"/sub">) {
+  // const user = await getUserProfile();
+
+  // console.log("user details", user);
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <DashboardContent />
+    <Suspense fallback={<ManagerDashboardSkeleton />}>
+      <ManagerDashboardContent searchParams={searchParams} />
     </Suspense>
-  );
-}
-
-async function DashboardContent() {
-  return <ManagerDashboard result={await getStationPerformance()} />;
-}
-
-function DashboardSkeleton() {
-  return (
-    <div role="status" aria-label="Loading station dashboard">
-      <Skeleton className="h-12 w-52" />
-      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
-        {Array.from({ length: 5 }, (_, index) => (
-          <Skeleton key={index} className="h-24 rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="mt-5 h-64 rounded-xl" />
-    </div>
   );
 }
