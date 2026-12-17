@@ -4,7 +4,7 @@ import { getStationCompliance } from "@/lib/server/manager/compliance";
 import { getStationPerformance } from "@/lib/server/manager/performance";
 import { getManagerSetupStatus, isStationComplianceSubmitted } from "@/lib/server/manager/setup";
 import { missingStation } from "@/lib/server/manager/station";
-import { createTransactionPin, payoutBankNames, verifyPayoutAccount } from "@/lib/server/manager/wallet";
+import { createTransactionPin, payoutBankNames, savePayoutAccount, verifyPayoutAccount } from "@/lib/server/manager/wallet";
 import ManagerDashboard from "../ManagerDashboard";
 import ManagerSetupDashboard from "./ManagerSetupDashboard";
 import ManagerSetupPreview from "./ManagerSetupPreview";
@@ -54,6 +54,7 @@ export default async function ManagerDashboardContent({
           setup={{ ...setup, kybSubmitted }}
           banks={setup.bankLinked ? [] : payoutBankNames}
           verifyBankAction={verifyPayoutAccount}
+          saveBankAction={savePayoutAccount}
           setPinAction={createTransactionPin}
         />
       );
