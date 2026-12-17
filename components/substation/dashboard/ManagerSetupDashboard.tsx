@@ -4,7 +4,7 @@ import { useState } from "react";
 import { adminToast } from "@/components/admin/ui/AdminToaster";
 import PageHeading from "@/components/admin/ui/PageHeading";
 import type { getManagerSetupStatus } from "@/lib/server/manager/setup";
-import type { createTransactionPin, verifyPayoutAccount } from "@/lib/server/manager/wallet";
+import type { createTransactionPin, savePayoutAccount, verifyPayoutAccount } from "@/lib/server/manager/wallet";
 import ManagerSetupChecklist from "./ManagerSetupChecklist";
 import PayoutAccountDialog from "./PayoutAccountDialog";
 import TransactionPinDialog from "./TransactionPinDialog";
@@ -14,12 +14,14 @@ export default function ManagerSetupDashboard({
   setup,
   banks,
   verifyBankAction,
+  saveBankAction,
   setPinAction,
 }: {
   stationName: string;
   setup: NonNullable<ReturnType<typeof getManagerSetupStatus>>;
   banks: string[];
   verifyBankAction: typeof verifyPayoutAccount;
+  saveBankAction: typeof savePayoutAccount;
   setPinAction: typeof createTransactionPin;
 }) {
   const [dialog, setDialog] = useState<"payout" | "pin" | null>(null);
@@ -49,14 +51,14 @@ export default function ManagerSetupDashboard({
         actions={{
           compliance: { label: "Complete KYB", href: "/sub/compliance" },
           product: { label: "Add Product", href: "/sub/inventory?add=true" },
-          payout: { label: "Verify Account", onClick: () => setDialog("payout") },
+          payout: { label: "Link Bank", onClick: () => setDialog("payout") },
           pin: { label: "Set PIN", onClick: () => setDialog("pin") },
         }}
       />
       {dialog === "payout" && (
         <PayoutAccountDialog
           onClose={closeDialog}
-          live={{ banks, verifyAction: verifyBankAction }}
+          live={{ banks, verifyAction: verifyBankAction, saveAction: saveBankAction }}
         />
       )}
       {dialog === "pin" && (
