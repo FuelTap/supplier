@@ -19,8 +19,7 @@ export default function TransactionPinDialog({
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const mismatch = confirmation.length === 4 && pin !== confirmation;
-  const leadingZero = !!setPinAction && pin.startsWith("0");
-  const valid = pin.length === 4 && pin === confirmation && !leadingZero;
+  const valid = pin.length === 4 && pin === confirmation;
 
   function submit() {
     if (!valid || isPending) return;
@@ -32,7 +31,7 @@ export default function TransactionPinDialog({
     setError("");
     startTransition(async () => {
       try {
-        const result = await setPinAction(Number(pin));
+        const result = await setPinAction(pin);
         if (!result.success) return setError(result.message);
         setPin("");
         setConfirmation("");
@@ -58,7 +57,7 @@ export default function TransactionPinDialog({
           submit();
         }}
       >
-        <FormField label="Preferred PIN" htmlFor="transaction-pin" error={leadingZero ? "Start your PIN with a digit from 1 to 9." : undefined}>
+        <FormField label="Preferred PIN" htmlFor="transaction-pin">
           <PasswordInput
             id="transaction-pin"
             inputMode="numeric"
@@ -69,7 +68,6 @@ export default function TransactionPinDialog({
               setPin(event.target.value.replace(/\D/g, "").slice(0, 4));
               setError("");
             }}
-            aria-invalid={leadingZero}
             aria-describedby={setPinAction ? undefined : "pin-preview"}
           />
         </FormField>

@@ -8,7 +8,11 @@ export type SetupChecklistStep = {
   text: React.ReactNode;
   done: boolean;
   icon: React.ReactNode;
-  action?: { label: string } & ({ href: string } | { onClick: () => void } | { disabled: true });
+  action?: { label: string } & (
+    | { href: string }
+    | { onClick: () => void }
+    | { disabled: true }
+  );
 };
 
 const actionClass =
@@ -31,9 +35,7 @@ export default function SetupChecklist({
       <h2 id="setup-title" className="text-xl font-medium text-black">
         Complete your account setup
       </h2>
-      <p className="text-grey-800 mt-2 text-base">
-        {description}
-      </p>
+      <p className="text-grey-800 mt-2 text-base">{description}</p>
 
       <div className="mt-4 flex items-center gap-3">
         <div
@@ -79,11 +81,19 @@ export default function SetupChecklist({
               <div
                 className={cn(
                   "min-w-0 flex-1",
-                  step.done && (strikeCompleted === "all" || index === 0) && "text-grey-800 line-through",
+                  step.done &&
+                    (strikeCompleted === "all" || index === 0) &&
+                    "text-grey-800 line-through",
                 )}
               >
-                <h3 className="text-base leading-tight font-medium text-black sm:text-xl">{step.title}</h3>
-                <p className="text-grey-800 mt-1 text-sm leading-snug sm:text-base">
+                <h3
+                  className={`text-base leading-tight font-medium text-black sm:text-xl ${step.done && "line-through"}`}
+                >
+                  {step.title}
+                </h3>
+                <p
+                  className={`text-grey-800 mt-1 text-sm leading-snug sm:text-base ${step.done && "line-through"}`}
+                >
                   {step.text}
                 </p>
               </div>
@@ -98,7 +108,11 @@ export default function SetupChecklist({
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </Link>
                 ) : (
-                  <button type="button" onClick={step.action.onClick} className={actionClass}>
+                  <button
+                    type="button"
+                    onClick={step.action.onClick}
+                    className={actionClass}
+                  >
                     {step.action.label}
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </button>

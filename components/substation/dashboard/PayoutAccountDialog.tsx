@@ -1,11 +1,12 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FormField, PillInput, outlinePillClass, primaryPillClass } from "@/components/admin/ui/PillInput";
-import PillSelect from "@/components/admin/ui/PillSelect";
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";
 import WorkspaceDialog from "@/components/admin/ui/WorkspaceDialog";
-import type { verifyPayoutAccount } from "@/lib/server/manager/wallet";
+import type { savePayoutAccount, verifyPayoutAccount } from "@/lib/server/manager/wallet";
 
 const previewBank = "OPay";
 const previewAccount = "8123456790";
@@ -17,16 +18,18 @@ export default function PayoutAccountDialog({
 }: {
   onClose: () => void;
   onComplete?: () => void;
-  live?: { banks: string[]; verifyAction: typeof verifyPayoutAccount };
+  live?: { banks: string[]; verifyAction: typeof verifyPayoutAccount; saveAction: typeof savePayoutAccount };
 }) {
+  const router = useRouter();
+  const [linked, setLinked] = useState(false);
   const [bank, setBank] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
-  const [verification, setVerification] = useState<{ accountName: string | null } | null>(null);
+  const [verification, setVerification] = useState<{ accountName: string } | null>(null);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const isSampleAccount = !live && bank === previewBank && accountNumber === previewAccount;
   const verified = verification !== null || isSampleAccount;
-  const canSubmit = live ? Boolean(bank && /^\d{10,11}$/.test(accountNumber) && !verification) : isSampleAccount;
+  const canSubmit = live ? Boolean(bank && /^\d{10,11}$/.test(accountNumber) ) : isSampleAccount;
 
   function resetVerification() {
     setError("");
@@ -43,13 +46,34 @@ export default function PayoutAccountDialog({
     setError("");
     startTransition(async () => {
       try {
+        if (verification?.accountName) {
+          const result = await live.saveAction({ bankName: bank, accountNumber, accountName: verification.accountName });
+          if (result.success) setLinked(true);
+          else setError(result.message);
+          return;
+        }
         const result = await live.verifyAction({ bankName: bank, accountNumber });
         if (result.success) setVerification(result.data);
         else setError(result.message);
       } catch {
-        setError("We couldn’t verify the bank account. Please try again.");
+        setError(verification ? "We couldn’t link the bank account. Please try again." : "We couldn’t verify the bank account. Please try again.");
       }
     });
+  }
+
+  if (linked) {
+    function finish() {
+      onClose();
+      router.refresh();
+    }
+
+    return (
+      <WorkspaceDialog open onClose={finish} title="Bank account linked"
+        description="Your payout account was saved successfully.">
+        <Check className="text-green-500 mx-auto mt-6 size-10" aria-hidden="true" />
+        <button type="button" className={`${primaryPillClass} mt-6`} onClick={finish}>Done</button>
+      </WorkspaceDialog>
+    );
   }
 
   return (
@@ -57,9 +81,9 @@ export default function PayoutAccountDialog({
       open
       onClose={onClose}
       busy={isPending}
-      title={live ? "Verify station’s bank account" : "Link station’s bank account"}
+      title="Link station’s bank account"
       description={live
-        ? "Check the account details you want to use for station payouts."
+        ? "Verify your bank details, then link the account for station payouts."
         : "Please connect the station’s bank account where you would like to receive earnings from fuel delivery."}
     >
       <form
@@ -70,18 +94,21 @@ export default function PayoutAccountDialog({
         }}
       >
         <FormField label="Bank Name" htmlFor="payout-bank">
-          <PillSelect
-            id="payout-bank"
-            options={live?.banks ?? [previewBank]}
-            value={bank}
-            onChange={(value) => {
-              setBank(value);
+          <Combobox items={live?.banks ?? [previewBank]} value={bank || null} disabled={isPending}
+            onValueChange={(value) => {
+              setBank(value ?? "");
               resetVerification();
             }}
-            placeholder="Select a bank"
-            positionerClassName="z-[1501]"
-            disabled={isPending}
-          />
+          >
+            <ComboboxInput id="payout-bank" autoComplete="off" placeholder="Search for a bank"
+              disabled={isPending} showClear className="h-12.5 w-full rounded-full bg-white px-3" />
+            <ComboboxContent positionerClassName="z-[1501]">
+              <ComboboxEmpty>No banks found.</ComboboxEmpty>
+              <ComboboxList>
+                {(name: string) => <ComboboxItem key={name} value={name}>{name}</ComboboxItem>}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
         </FormField>
         <FormField label="Account Number" htmlFor="payout-number">
           <PillInput
@@ -103,27 +130,18 @@ export default function PayoutAccountDialog({
           </p>
         )}
         {verified && (
-          <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-gray-100 p-4 text-sm font-medium">
-            {isSampleAccount ? (
-              <span>Jola Adeyemi <span className="text-grey-800 font-normal">(sample)</span></span>
-            ) : (
-              <div className="min-w-0 wrap-break-word">
-                <p>{verification?.accountName ?? "Bank account verified"}</p>
-                <p className="text-grey-800 mt-1 text-xs font-normal">Payout account linking is still pending.</p>
-              </div>
-            )}
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-green-500 text-white">
-              <Check size={18} aria-hidden="true" />
-            </span>
-          </div>
+          <FormField label="Account Name" htmlFor="payout-account-name">
+            <PillInput id="payout-account-name" value={verification?.accountName ?? "Jola Adeyemi (sample)"}
+              readOnly className="bg-gray-100!" />
+          </FormField>
         )}
         {error && <p role="alert" className="text-error text-sm">{error}</p>}
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={onClose} className={outlinePillClass} disabled={isPending}>
-            {verification ? "Done" : "Cancel"}
+            Cancel
           </button>
           <button type="submit" className={primaryPillClass} disabled={!canSubmit || isPending}>
-            {isPending ? "Verifying…" : live ? "Verify Bank Account" : "Link Bank Account"}
+            {isPending ? (verification ? "Linking…" : "Verifying…") : live && !verification ? "Verify Bank Account" : "Link Bank Account"}
           </button>
         </div>
       </form>
